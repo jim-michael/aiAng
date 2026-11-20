@@ -1,0 +1,13 @@
+:host {
+  display: block;
+}
+
+.profile {
+  padding: 1.5rem;
+  text-align: center;
+}
+
+.profile button {
+  display: block;
+  margin: 0 auto 1.5rem;
+}

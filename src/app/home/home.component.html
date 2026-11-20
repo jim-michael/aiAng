@@ -1,0 +1,179 @@
+<main class="home" dir="rtl">
+  <div class="top-actions">
+    <button class="contact-button" type="button" (click)="openContactForm()">تواصل معنا</button>
+    <button class="search-button" type="button" routerLink="/profile">البحث عن المستأجر</button>
+  </div>
+
+  <section class="form-card" aria-labelledby="form-title">
+    <h1 id="form-title">إدخال معلومات المستأجر</h1>
+
+    <form (ngSubmit)="submitForm()" novalidate>
+      <div class="field">
+        <label for="firstName">الاسم الأول للمستأجر <span aria-hidden="true">*</span></label>
+        <input
+          id="firstName"
+          name="firstName"
+          type="text"
+          [ngModel]="firstName"
+          (ngModelChange)="onArabicTextChange('firstName', $event)"
+          autocomplete="given-name"
+          required
+        />
+      </div>
+
+      <div class="field">
+        <label for="middleNames">الأسماء الوسطية للمستأجر</label>
+        <input
+          id="middleNames"
+          name="middleNames"
+          type="text"
+          [ngModel]="middleNames"
+          (ngModelChange)="onArabicTextChange('middleNames', $event)"
+          autocomplete="additional-name"
+        />
+      </div>
+
+      <div class="field">
+        <label for="lastName">الاسم الأخير للمستأجر <span aria-hidden="true">*</span></label>
+        <input
+          id="lastName"
+          name="lastName"
+          type="text"
+          [ngModel]="lastName"
+          (ngModelChange)="onArabicTextChange('lastName', $event)"
+          autocomplete="family-name"
+          required
+        />
+      </div>
+
+      <div class="field">
+        <label for="nationalId">الرقم القومي (١٤ رقمًا) <span aria-hidden="true">*</span></label>
+        <input
+          id="nationalId"
+          name="nationalId"
+          type="text"
+          [value]="nationalId"
+          (input)="onNationalIdInput($event)"
+          inputmode="numeric"
+          autocomplete="off"
+          dir="ltr"
+          required
+        />
+        <small>اكتب ١٤ رقمًا فقط، بالأرقام العربية.</small>
+      </div>
+
+      <div class="field">
+        <label for="evidence">دليل محكمة أو إثبات ضد المستأجر <span aria-hidden="true">*</span></label>
+        <input
+          id="evidence"
+          name="evidence"
+          type="file"
+          accept=".jpg,.jpeg,image/jpeg"
+          (change)="onEvidenceSelected($event)"
+          required
+        />
+        <small>الملفات المقبولة: JPG أو JPEG.</small>
+      </div>
+
+      <div class="field">
+        <label for="problems">اكتب أي مشاكل أخرى المستأجر عملها باختصار</label>
+        <textarea
+          id="problems"
+          name="problems"
+          rows="5"
+          [ngModel]="problems"
+          (ngModelChange)="onProblemsChange($event)"
+          aria-describedby="word-count"
+        ></textarea>
+        <small id="word-count">{{ problemWordCount }} / ٣٠ كلمة</small>
+      </div>
+
+      <button class="submit-button" type="submit" [disabled]="isSubmitting">
+        {{ isSubmitting ? 'جارٍ الإرسال...' : 'وصل المعلومات' }}
+      </button>
+      <p *ngIf="submitError" class="submission-message error" role="alert">{{ submitError }}</p>
+      <p *ngIf="submitSuccess" class="submission-message success" role="status">{{ submitSuccess }}</p>
+    </form>
+  </section>
+
+  <div
+    *ngIf="isContactFormOpen"
+    class="modal-backdrop"
+    role="presentation"
+    (click)="closeContactForm()"
+    (keydown.escape)="closeContactForm()"
+  >
+    <section
+      class="contact-dialog form-card"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="contact-title"
+      (click)="$event.stopPropagation()"
+    >
+      <button
+        class="close-button"
+        type="button"
+        aria-label="إغلاق نموذج التواصل"
+        (click)="closeContactForm()"
+      >×</button>
+      <h1 id="contact-title">تواصل معنا</h1>
+      <form (ngSubmit)="submitContactForm()">
+        <div class="field">
+          <label for="contactName">اسمك</label>
+          <input
+            id="contactName"
+            name="contactName"
+            type="text"
+            [ngModel]="contactName"
+            (ngModelChange)="onArabicTextChange('contactName', $event)"
+            autocomplete="name"
+            required
+          />
+        </div>
+
+        <div class="field">
+          <label for="contactPhone">رقم تليفونك</label>
+          <input
+            id="contactPhone"
+            name="contactPhone"
+            type="tel"
+            [(ngModel)]="contactPhone"
+            autocomplete="tel"
+            required
+          />
+        </div>
+
+        <div class="field">
+          <label for="contactEmail">الإيميل بتاعك</label>
+          <input
+            id="contactEmail"
+            name="contactEmail"
+            type="email"
+            [(ngModel)]="contactEmail"
+            autocomplete="email"
+            required
+          />
+        </div>
+
+        <div class="field">
+          <label for="contactMessage">رسالتك</label>
+          <textarea
+            id="contactMessage"
+            name="contactMessage"
+            rows="5"
+            [ngModel]="contactMessage"
+            (ngModelChange)="onContactMessageChange($event)"
+            aria-describedby="contact-word-count"
+            required
+          ></textarea>
+          <small id="contact-word-count">{{ contactMessageWordCount }} / ٥٠ كلمة</small>
+        </div>
+
+        <button class="submit-button" type="submit">وصل</button>
+        <p *ngIf="contactSubmitNotice" class="submission-message error" role="status">
+          {{ contactSubmitNotice }}
+        </p>
+      </form>
+    </section>
+  </div>
+</main>

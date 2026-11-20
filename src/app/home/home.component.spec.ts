@@ -1,0 +1,143 @@
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting, HttpTestingController } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { HomeComponent } from './home.component';
+
+describe('HomeComponent', () => {
+  let component: HomeComponent;
+  let httpTestingController: HttpTestingController;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [HomeComponent],
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])]
+    });
+
+    component = TestBed.createComponent(HomeComponent).componentInstance;
+    httpTestingController = TestBed.inject(HttpTestingController);
+  });
+
+  afterEach(() => {
+    httpTestingController.verify();
+  });
+
+  function inputEventFor(input: HTMLInputElement): Event {
+    const event = new Event('input');
+    Object.defineProperty(event, 'target', { value: input });
+    return event;
+  }
+
+  it('rejects non-digit characters in the national ID', () => {
+    const alertSpy = spyOn(window, 'alert');
+    const input = document.createElement('input');
+    input.value = '١a2';
+
+    component.onNationalIdInput(inputEventFor(input));
+
+    expect(input.value).toBe('١');
+    expect(component.nationalId).toBe('١');
+    expect(alertSpy).toHaveBeenCalledWith('من فضلك استخدم الأرقام العربية فقط.');
+  });
+
+  it('warns and limits the national ID to 14 digits', () => {
+    const alertSpy = spyOn(window, 'alert');
+    const input = document.createElement('input');
+    input.value = '١٢٣٤٥٦٧٨٩٠١٢٣٤٥';
+
+    component.onNationalIdInput(inputEventFor(input));
+
+    expect(input.value).toBe('١٢٣٤٥٦٧٨٩٠١٢٣٤');
+    expect(alertSpy).toHaveBeenCalledWith('أنت بتحاول تستخدم أكثر من ١٤ رقم.');
+  });
+
+  it('removes non-Arabic text from name fields and the problem description', () => {
+    component.onArabicTextChange('firstName', 'أحمد Smith ١٢٣');
+    component.onProblemsChange('مشكلة issue ١٢٣');
+
+    expect(component.firstName).toBe('أحمد  ١٢٣');
+    expect(component.problems).toBe('مشكلة  ١٢٣');
+  });
+
+  it('limits the problem description to 30 words', () => {
+    component.onProblemsChange('كلمة '.repeat(31));
+
+    expect(component.problemWordCount).toBe(30);
+  });
+
+  it('opens and closes the contact form', () => {
+    component.openContactForm();
+    expect(component.isContactFormOpen).toBeTrue();
+
+    component.closeContactForm();
+    expect(component.isContactFormOpen).toBeFalse();
+  });
+
+  it('keeps the contact message Arabic-only and limits it to 50 words', () => {
+    component.onContactMessageChange(`${'كلمة '.repeat(50)}extra`);
+
+    expect(component.contactMessageWordCount).toBe(50);
+    expect(component.contactMessage).not.toContain('extra');
+  });
+
+  it('does not claim the contact form was sent when no sending service is connected', () => {
+    component.submitContactForm();
+
+    expect(component.contactSubmitNotice).toBe('نموذج التواصل غير مربوط بخدمة إرسال حتى الآن.');
+  });
+
+  it('lists required fields and does not proceed when they are missing', () => {
+    const alertSpy = spyOn(window, 'alert');
+
+    component.submitForm();
+
+    expect(alertSpy).toHaveBeenCalledWith(
+      'لا يمكن إرسال المعلومات. لم تدخل: الاسم الأول، الاسم الأخير، الرقم القومي (١٤ رقمًا)، دليل المحكمة.'
+    );
+    httpTestingController.expectNone('http://localhost:8081/mydata');
+  });
+
+  it('sends all form fields and the evidence file as multipart form data', () => {
+    const evidence = new File(['court evidence'], 'evidence.jpg', { type: 'image/jpeg' });
+    component.firstName = 'أحمد';
+    component.middleNames = 'محمد';
+    component.lastName = 'علي';
+    component.nationalId = '١٢٣٤٥٦٧٨٩٠١٢٣٤';
+    component.problems = 'مشكلة أخرى';
+    component.evidence = evidence;
+
+    component.submitForm();
+
+    const request = httpTestingController.expectOne('http://localhost:8081/mydata');
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body instanceof FormData).toBeTrue();
+    const body = request.request.body as FormData;
+    expect(body.get('firstName')).toBe('أحمد');
+    expect(body.get('middleNames')).toBe('محمد');
+    expect(body.get('lastName')).toBe('علي');
+    expect(body.get('nationalId')).toBe('١٢٣٤٥٦٧٨٩٠١٢٣٤');
+    expect(body.get('problems')).toBe('مشكلة أخرى');
+    expect(body.get('evidence')).toBe(evidence);
+
+    request.flush({ saved: true });
+
+    expect(component.submitSuccess).toBe('تم إرسال المعلومات بنجاح.');
+    expect(component.isSubmitting).toBeFalse();
+  });
+
+  it('displays an error and re-enables submission when the server rejects the request', () => {
+    component.firstName = 'أحمد';
+    component.lastName = 'علي';
+    component.nationalId = '١٢٣٤٥٦٧٨٩٠١٢٣٤';
+    component.evidence = new File(['court evidence'], 'evidence.jpg', { type: 'image/jpeg' });
+
+    component.submitForm();
+    httpTestingController.expectOne('http://localhost:8081/mydata').flush(
+      { message: 'Failed' },
+      { status: 500, statusText: 'Server Error' }
+    );
+
+    expect(component.submitError).toBe('تعذر إرسال المعلومات (رمز الخطأ 500). يرجى المحاولة مرة أخرى.');
+    expect(component.isSubmitting).toBeFalse();
+  });
+});

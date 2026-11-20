@@ -1,0 +1,53 @@
+html,
+body {
+  min-height: 100%;
+  margin: 0;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+@media (max-width: 600px) {
+  .home {
+    width: calc(100% - 1rem);
+    padding-top: 1rem;
+  }
+
+  .top-actions {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .contact-button,
+  .search-button {
+    width: 100%;
+    min-height: 44px;
+  }
+
+  .form-card {
+    padding: 1rem;
+  }
+
+  .form-card h1 {
+    margin-bottom: 1.25rem;
+    font-size: 1.5rem;
+  }
+
+  .modal-backdrop {
+    padding: 0.5rem;
+  }
+
+  .contact-dialog {
+    max-height: calc(100vh - 1rem);
+  }
+}
+
+@media (min-width: 768px) {
+  .home {
+    width: min(calc(100% - 3rem), 760px);
+    padding-top: 2rem;
+  }
+}
