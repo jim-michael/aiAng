@@ -71,10 +71,15 @@ export class HomeComponent {
   onNationalIdInput(event: Event): void {
     const input = event.target as HTMLInputElement;
     const enteredValue = input.value;
-    const digitsOnly = enteredValue.replace(/[^٠-٩]/g, '');
+    const normalizedValue = enteredValue.replace(/[0-9\u06F0-\u06F9]/g, (digit) => {
+      const codePoint = digit.charCodeAt(0);
+      const arabicDigit = codePoint >= 0x06F0 ? codePoint - 0x06F0 : codePoint - 0x30;
+      return String.fromCharCode(0x0660 + arabicDigit);
+    });
+    const digitsOnly = normalizedValue.replace(/[^٠-٩]/g, '');
 
-    if (digitsOnly !== enteredValue) {
-      window.alert('من فضلك استخدم الأرقام العربية فقط.');
+    if (digitsOnly !== normalizedValue) {
+      window.alert('من فضلك استخدم الأرقام العربية أو الإنجليزية فقط.');
     }
 
     if (digitsOnly.length > 14) {

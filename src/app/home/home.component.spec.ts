@@ -28,6 +28,16 @@ describe('HomeComponent', () => {
     return event;
   }
 
+  it('accepts and normalizes English and Persian numerals in the national ID', () => {
+    const input = document.createElement('input');
+    input.value = '٠12۳٤';
+
+    component.onNationalIdInput(inputEventFor(input));
+
+    expect(input.value).toBe('٠١٢٣٤');
+    expect(component.nationalId).toBe('٠١٢٣٤');
+  });
+
   it('rejects non-digit characters in the national ID', () => {
     const alertSpy = spyOn(window, 'alert');
     const input = document.createElement('input');
@@ -35,9 +45,9 @@ describe('HomeComponent', () => {
 
     component.onNationalIdInput(inputEventFor(input));
 
-    expect(input.value).toBe('١');
-    expect(component.nationalId).toBe('١');
-    expect(alertSpy).toHaveBeenCalledWith('من فضلك استخدم الأرقام العربية فقط.');
+    expect(input.value).toBe('١٢');
+    expect(component.nationalId).toBe('١٢');
+    expect(alertSpy).toHaveBeenCalledWith('من فضلك استخدم الأرقام العربية أو الإنجليزية فقط.');
   });
 
   it('warns and limits the national ID to 14 digits', () => {
