@@ -90,10 +90,53 @@ describe('HomeComponent', () => {
     expect(component.contactMessage).not.toContain('extra');
   });
 
-  it('does not claim the contact form was sent when no sending service is connected', () => {
+  it('lists missing required contact fields', () => {
     component.submitContactForm();
 
-    expect(component.contactSubmitNotice).toBe('نموذج التواصل غير مربوط بخدمة إرسال حتى الآن.');
+    expect(component.contactSubmitNotice).toBe(
+      'لا يمكن إرسال معلومات التواصل. لم تدخل: الاسم، رقم التليفون، الإيميل، الرسالة.'
+    );
+  });
+
+  it('posts all contact fields and shows success after submission', () => {
+    component.contactName = 'أحمد';
+    component.contactPhone = ' 0123456789 ';
+    component.contactEmail = 'ahmed@example.com';
+    component.contactMessage = 'أريد الاستفسار';
+
+    component.submitContactForm();
+
+    const request = httpTestingController.expectOne('http://localhost:8081/api/contact');
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toEqual({
+      name: 'أحمد',
+      phone: '0123456789',
+      email: 'ahmed@example.com',
+      message: 'أريد الاستفسار'
+    });
+
+    request.flush({ saved: true });
+
+    expect(component.contactSubmitSuccess).toBe('تم إرسال رسالة التواصل بنجاح.');
+    expect(component.isContactSubmitting).toBeFalse();
+  });
+
+  it('shows an error and re-enables contact submission when the server rejects the request', () => {
+    component.contactName = 'أحمد';
+    component.contactPhone = '0123456789';
+    component.contactEmail = 'ahmed@example.com';
+    component.contactMessage = 'أريد الاستفسار';
+
+    component.submitContactForm();
+    httpTestingController.expectOne('http://localhost:8081/api/contact').flush(
+      { message: 'Failed' },
+      { status: 500, statusText: 'Server Error' }
+    );
+
+    expect(component.contactSubmitNotice).toBe(
+      'تعذر إرسال رسالة التواصل (رمز الخطأ 500). يرجى المحاولة مرة أخرى.'
+    );
+    expect(component.isContactSubmitting).toBeFalse();
   });
 
   it('lists required fields and does not proceed when they are missing', () => {

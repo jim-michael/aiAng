@@ -28,7 +28,9 @@ export class HomeComponent {
   contactPhone = '';
   contactEmail = '';
   contactMessage = '';
+  isContactSubmitting = false;
   contactSubmitNotice = '';
+  contactSubmitSuccess = '';
 
   get problemWordCount(): number {
     return this.problems.trim() ? this.problems.trim().split(/\s+/).length : 0;
@@ -48,6 +50,7 @@ export class HomeComponent {
   openContactForm(): void {
     this.isContactFormOpen = true;
     this.contactSubmitNotice = '';
+    this.contactSubmitSuccess = '';
   }
 
   closeContactForm(): void {
@@ -61,7 +64,58 @@ export class HomeComponent {
   }
 
   submitContactForm(): void {
-    this.contactSubmitNotice = 'نموذج التواصل غير مربوط بخدمة إرسال حتى الآن.';
+    if (this.isContactSubmitting) {
+      return;
+    }
+
+    this.contactName = this.filterArabicText(this.contactName);
+    this.contactMessage = this.filterArabicText(this.contactMessage);
+
+    const missingFields: string[] = [];
+
+    if (!this.contactName.trim()) {
+      missingFields.push('الاسم');
+    }
+
+    if (!this.contactPhone.trim()) {
+      missingFields.push('رقم التليفون');
+    }
+
+    if (!this.contactEmail.trim()) {
+      missingFields.push('الإيميل');
+    }
+
+    if (!this.contactMessage.trim()) {
+      missingFields.push('الرسالة');
+    }
+
+    if (missingFields.length) {
+      this.contactSubmitNotice = `لا يمكن إرسال معلومات التواصل. لم تدخل: ${missingFields.join('، ')}.`;
+      return;
+    }
+
+    this.isContactSubmitting = true;
+    this.contactSubmitNotice = '';
+    this.contactSubmitSuccess = '';
+
+    this.http.post('http://localhost:8081/api/contact', {
+      name: this.contactName.trim(),
+      phone: this.contactPhone.trim(),
+      email: this.contactEmail.trim(),
+      message: this.contactMessage.trim()
+    }).subscribe({
+      next: () => {
+        this.contactSubmitSuccess = 'تم إرسال رسالة التواصل بنجاح.';
+        this.isContactSubmitting = false;
+      },
+      error: (error: unknown) => {
+        const status = error instanceof HttpErrorResponse ? error.status : 0;
+        this.contactSubmitNotice = status
+          ? `تعذر إرسال رسالة التواصل (رمز الخطأ ${status}). يرجى المحاولة مرة أخرى.`
+          : 'تعذر الاتصال بالخادم. تحقق من تشغيله ثم حاول مرة أخرى.';
+        this.isContactSubmitting = false;
+      }
+    });
   }
 
   private filterArabicText(value: string): string {
