@@ -94,7 +94,11 @@ export class HomeComponent {
       return;
     }
 
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(this.contactEmail.trim())) {
+    const email = this.contactEmail.trim();
+    const emailPattern =
+      /^[A-Za-z0-9]+(?:[._%+-][A-Za-z0-9]+)*@(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)+[A-Za-z]{2,63}$/;
+
+    if (!emailPattern.test(email)) {
       this.contactSubmitNotice = 'من فضلك أدخل بريدًا إلكترونيًا بصيغة صحيحة، مثل name@example.com.';
       return;
     }
