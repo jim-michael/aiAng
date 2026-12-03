@@ -98,6 +98,20 @@ describe('HomeComponent', () => {
     );
   });
 
+  it('rejects contact email addresses without a valid format', () => {
+    component.contactName = 'أحمد';
+    component.contactPhone = '0123456789';
+    component.contactEmail = 'not-an-email';
+    component.contactMessage = 'أريد الاستفسار';
+
+    component.submitContactForm();
+
+    expect(component.contactSubmitNotice).toBe(
+      'من فضلك أدخل بريدًا إلكترونيًا بصيغة صحيحة، مثل name@example.com.'
+    );
+    httpTestingController.expectNone('http://localhost:8081/api/contact');
+  });
+
   it('posts all contact fields and shows success after submission', () => {
     component.contactName = 'أحمد';
     component.contactPhone = ' 0123456789 ';

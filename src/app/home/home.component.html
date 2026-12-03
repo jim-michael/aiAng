@@ -151,8 +151,15 @@
             type="email"
             [(ngModel)]="contactEmail"
             autocomplete="email"
+            pattern="[^@\s]+@[^@\s]+\.[^@\s]+"
+            #contactEmailInput="ngModel"
+            aria-describedby="contact-email-error"
             required
           />
+          <small
+            id="contact-email-error"
+            *ngIf="contactEmailInput.invalid && (contactEmailInput.dirty || contactEmailInput.touched)"
+          >من فضلك أدخل بريدًا إلكترونيًا بصيغة صحيحة، مثل name&#64;example.com.</small>
         </div>
 
         <div class="field">

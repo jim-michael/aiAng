@@ -94,6 +94,11 @@ export class HomeComponent {
       return;
     }
 
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(this.contactEmail.trim())) {
+      this.contactSubmitNotice = 'من فضلك أدخل بريدًا إلكترونيًا بصيغة صحيحة، مثل name@example.com.';
+      return;
+    }
+
     this.isContactSubmitting = true;
     this.contactSubmitNotice = '';
     this.contactSubmitSuccess = '';
