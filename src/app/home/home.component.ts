@@ -223,7 +223,7 @@ export class HomeComponent {
     this.submitSuccess = '';
 
     try {
-      this.http.post('http://localhost:8081/mydata', formData).subscribe({
+      this.http.post('http://localhost:8081/api/tenantdata', formData).subscribe({
         next: () => {
           this.submitSuccess = 'تم إرسال المعلومات بنجاح.';
           this.isSubmitting = false;
