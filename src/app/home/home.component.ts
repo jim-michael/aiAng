@@ -246,9 +246,14 @@ export class HomeComponent {
 
   private handleSubmitError(error: unknown): void {
     const status = error instanceof HttpErrorResponse ? error.status : 0;
-    this.submitError = status
+    const responseMessage = error instanceof HttpErrorResponse
+      && typeof error.error?.message === 'string'
+      ? error.error.message.trim()
+      : '';
+    this.submitError = responseMessage || (status
       ? `تعذر إرسال المعلومات (رمز الخطأ ${status}). يرجى المحاولة مرة أخرى.`
-      : 'تعذر الاتصال بالخادم. تحقق من تشغيله ثم حاول مرة أخرى.';
+      : 'تعذر الاتصال بالخادم. تحقق من تشغيله ثم حاول مرة أخرى.');
+    window.alert(this.submitError);
     this.isSubmitting = false;
   }
 }

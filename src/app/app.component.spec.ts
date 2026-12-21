@@ -20,25 +20,10 @@ describe('AppComponent', () => {
     expect(app.title).toEqual('aiAng');
   });
 
-  it('should render title', () => {
+  it('should render the router outlet', () => {
     const fixture = TestBed.createComponent(AppComponent);
     fixture.detectChanges();
     const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toContain('Hello, aiAng');
-  });
-
-  it('should render three information boxes', () => {
-    const fixture = TestBed.createComponent(AppComponent);
-    fixture.detectChanges();
-    const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelectorAll('.info-card').length).toBe(3);
-  });
-
-  it('should render three text boxes and the Arabic button', () => {
-    const fixture = TestBed.createComponent(AppComponent);
-    fixture.detectChanges();
-    const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelectorAll('.arabic-inputs input[type="text"]').length).toBe(3);
-    expect(compiled.querySelector('.arabic-submit')?.textContent?.trim()).toBe('دخل');
+    expect(compiled.querySelector('router-outlet')).not.toBeNull();
   });
 });
