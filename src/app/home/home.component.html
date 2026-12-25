@@ -85,7 +85,7 @@
           (ngModelChange)="onProblemsChange($event)"
           aria-describedby="word-count"
         ></textarea>
-        <small id="word-count">{{ problemWordCount }} / ٣٠ كلمة</small>
+        <small id="word-count">{{ problemWordCount }} / ١٠٠ كلمة</small>
       </div>
 
       <button class="submit-button" type="submit" [disabled]="isSubmitting">
@@ -173,7 +173,7 @@
             aria-describedby="contact-word-count"
             required
           ></textarea>
-          <small id="contact-word-count">{{ contactMessageWordCount }} / ٥٠ كلمة</small>
+          <small id="contact-word-count">{{ contactMessageWordCount }} / ١٠٠ كلمة</small>
         </div>
 
         <button class="submit-button" type="submit" [disabled]="isContactSubmitting">

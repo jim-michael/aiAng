@@ -60,7 +60,7 @@ export class HomeComponent {
   onContactMessageChange(value: string): void {
     const arabicText = this.filterArabicText(value);
     const words = arabicText.trim().split(/\s+/).filter(Boolean);
-    this.contactMessage = words.length > 50 ? words.slice(0, 50).join(' ') : arabicText;
+    this.contactMessage = words.length > 100 ? words.slice(0, 100).join(' ') : arabicText;
   }
 
   submitContactForm(): void {
@@ -107,7 +107,7 @@ export class HomeComponent {
     this.contactSubmitNotice = '';
     this.contactSubmitSuccess = '';
 
-    this.http.post('http://localhost:8081/api/contact', {
+    this.http.post('/api/contact', {
       name: this.contactName.trim(),
       phone: this.contactPhone.trim(),
       email: this.contactEmail.trim(),
@@ -178,7 +178,7 @@ export class HomeComponent {
   onProblemsChange(value: string): void {
     const arabicText = this.filterArabicText(value);
     const words = arabicText.trim().split(/\s+/).filter(Boolean);
-    this.problems = words.length > 30 ? words.slice(0, 30).join(' ') : arabicText;
+    this.problems = words.length > 100 ? words.slice(0, 100).join(' ') : arabicText;
   }
 
   submitForm(): void {
@@ -232,7 +232,7 @@ export class HomeComponent {
     this.submitSuccess = '';
 
     try {
-      this.http.post('http://localhost:8081/api/tenantdata', formData).subscribe({
+      this.http.post('/api/tenantdata', formData).subscribe({
         next: () => {
           this.submitSuccess = 'تم إرسال المعلومات بنجاح.';
           this.isSubmitting = false;

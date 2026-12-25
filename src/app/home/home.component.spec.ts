@@ -69,10 +69,10 @@ describe('HomeComponent', () => {
     expect(component.problems).toBe('مشكلة  ١٢٣');
   });
 
-  it('limits the problem description to 30 words', () => {
-    component.onProblemsChange('كلمة '.repeat(31));
+  it('limits the problem description to 100 words', () => {
+    component.onProblemsChange('كلمة '.repeat(101));
 
-    expect(component.problemWordCount).toBe(30);
+    expect(component.problemWordCount).toBe(100);
   });
 
   it('opens and closes the contact form', () => {
@@ -83,10 +83,10 @@ describe('HomeComponent', () => {
     expect(component.isContactFormOpen).toBeFalse();
   });
 
-  it('keeps the contact message Arabic-only and limits it to 50 words', () => {
-    component.onContactMessageChange(`${'كلمة '.repeat(50)}extra`);
+  it('keeps the contact message Arabic-only and limits it to 100 words', () => {
+    component.onContactMessageChange(`${'كلمة '.repeat(100)}extra`);
 
-    expect(component.contactMessageWordCount).toBe(50);
+    expect(component.contactMessageWordCount).toBe(100);
     expect(component.contactMessage).not.toContain('extra');
   });
 
@@ -118,7 +118,7 @@ describe('HomeComponent', () => {
       );
     }
 
-    httpTestingController.expectNone('http://localhost:8081/api/contact');
+    httpTestingController.expectNone('/api/contact');
   });
 
   it('posts all contact fields and shows success after submission', () => {
@@ -129,7 +129,7 @@ describe('HomeComponent', () => {
 
     component.submitContactForm();
 
-    const request = httpTestingController.expectOne('http://localhost:8081/api/contact');
+    const request = httpTestingController.expectOne('/api/contact');
     expect(request.request.method).toBe('POST');
     expect(request.request.body).toEqual({
       name: 'أحمد',
@@ -151,7 +151,7 @@ describe('HomeComponent', () => {
     component.contactMessage = 'أريد الاستفسار';
 
     component.submitContactForm();
-    httpTestingController.expectOne('http://localhost:8081/api/contact').flush(
+    httpTestingController.expectOne('/api/contact').flush(
       { message: 'Failed' },
       { status: 500, statusText: 'Server Error' }
     );
@@ -170,7 +170,7 @@ describe('HomeComponent', () => {
     expect(alertSpy).toHaveBeenCalledWith(
       'لا يمكن إرسال المعلومات. لم تدخل: الاسم الأول، الاسم الأخير، الرقم القومي (١٤ رقمًا)، دليل المحكمة.'
     );
-    httpTestingController.expectNone('http://localhost:8081/api/tenantdata');
+    httpTestingController.expectNone('/api/tenantdata');
   });
 
   it('sends all form fields and the evidence file as multipart form data', () => {
@@ -184,7 +184,7 @@ describe('HomeComponent', () => {
 
     component.submitForm();
 
-    const request = httpTestingController.expectOne('http://localhost:8081/api/tenantdata');
+    const request = httpTestingController.expectOne('/api/tenantdata');
     expect(request.request.method).toBe('POST');
     expect(request.request.body instanceof FormData).toBeTrue();
     const body = request.request.body as FormData;
@@ -209,7 +209,7 @@ describe('HomeComponent', () => {
     component.evidence = new File(['court evidence'], 'evidence.jpg', { type: 'image/jpeg' });
 
     component.submitForm();
-    httpTestingController.expectOne('http://localhost:8081/api/tenantdata').flush(
+    httpTestingController.expectOne('/api/tenantdata').flush(
       { success: false, message: 'المستند غير صالح، يُرجى المحاولة مرة أخرى.' },
       { status: 400, statusText: 'Bad Request' }
     );
@@ -227,7 +227,7 @@ describe('HomeComponent', () => {
     component.evidence = new File(['court evidence'], 'evidence.jpg', { type: 'image/jpeg' });
 
     component.submitForm();
-    httpTestingController.expectOne('http://localhost:8081/api/tenantdata').flush(
+    httpTestingController.expectOne('/api/tenantdata').flush(
       {},
       { status: 500, statusText: 'Server Error' }
     );
