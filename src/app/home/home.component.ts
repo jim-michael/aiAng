@@ -163,7 +163,11 @@ export class HomeComponent {
     }
 
     const hasJpegExtension = /\.jpe?g$/i.test(file.name);
-    const hasJpegType = !file.type || file.type === 'image/jpeg';
+    const hasJpegType = !file.type
+      || file.type === 'image/jpeg'
+      || file.type === 'image/jpg'
+      || file.type === 'image/pjpeg'
+      || file.type === 'application/octet-stream';
 
     if (!hasJpegExtension || !hasJpegType) {
       window.alert('من فضلك اختر ملفًا بصيغة JPG أو JPEG فقط.');
@@ -233,8 +237,11 @@ export class HomeComponent {
 
     try {
       this.http.post('/api/tenantdata', formData).subscribe({
-        next: () => {
-          this.submitSuccess = 'تم إرسال المعلومات بنجاح.';
+        next: (response: { success?: boolean; message?: string }) => {
+          const successMessage = response.message?.trim()
+            || 'تم قبول المستند وحفظه في قاعدة البيانات بنجاح.';
+          this.submitSuccess = successMessage;
+          window.alert(successMessage);
           this.isSubmitting = false;
         },
         error: (error: unknown) => this.handleSubmitError(error)

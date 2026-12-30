@@ -138,7 +138,10 @@ describe('HomeComponent', () => {
       message: 'أريد الاستفسار'
     });
 
-    request.flush({ saved: true });
+    request.flush({
+      success: true,
+      message: 'تم إرسال رسالة التواصل بنجاح.'
+    });
 
     expect(component.contactSubmitSuccess).toBe('تم إرسال رسالة التواصل بنجاح.');
     expect(component.isContactSubmitting).toBeFalse();
@@ -195,9 +198,12 @@ describe('HomeComponent', () => {
     expect(body.get('problems')).toBe('مشكلة أخرى');
     expect(body.get('evidence')).toBe(evidence);
 
-    request.flush({ saved: true });
+    request.flush({
+      success: true,
+      message: 'تم قبول المستند وحفظه في قاعدة البيانات بنجاح.'
+    });
 
-    expect(component.submitSuccess).toBe('تم إرسال المعلومات بنجاح.');
+    expect(component.submitSuccess).toBe('تم قبول المستند وحفظه في قاعدة البيانات بنجاح.');
     expect(component.isSubmitting).toBeFalse();
   });
 

@@ -1,4 +1,78 @@
-<main class="profile">
-  <button type="button" routerLink="/">اضغط هنا لتذهب إلى إدخال المعلومات عن المستأجر المشاغب</button>
-  <h1>User Profile</h1>
+<main class="profile" dir="rtl">
+  <button type="button" class="back-button" routerLink="/">العودة إلى إدخال بيانات المستأجر</button>
+
+  <section class="search-card" aria-labelledby="search-title">
+    <h1 id="search-title">الكشف عن المستأجر</h1>
+
+    <form (ngSubmit)="searchTenant()" novalidate>
+      <div class="field">
+        <label for="tenantNationalId">من فضلك أدخل الرقم القومي بتاع المستأجر</label>
+        <input
+          id="tenantNationalId"
+          name="tenantNationalId"
+          type="text"
+          [value]="nationalId"
+          (input)="onNationalIdInput($event)"
+          inputmode="numeric"
+          autocomplete="off"
+          maxlength="14"
+          dir="ltr"
+          required
+        />
+        <small>يجب إدخال 14 رقمًا فقط؛ ستُحوّل الأرقام الإنجليزية إلى أرقام عربية.</small>
+      </div>
+
+      <button class="search-button" type="submit" [disabled]="isSearching">
+        {{ isSearching ? 'جارٍ البحث...' : 'ابحث' }}
+      </button>
+      <p *ngIf="searchError" class="message error" role="alert">{{ searchError }}</p>
+    </form>
+  </section>
+
+  <div
+    *ngIf="result"
+    class="result-backdrop"
+    role="presentation"
+    (click)="closeResult()"
+    (keydown.escape)="closeResult()"
+  >
+    <section
+      *ngIf="result?.found"
+      class="result-card found"
+      role="dialog"
+      aria-modal="true"
+      aria-label="بيانات المستأجر"
+      (click)="$event.stopPropagation()"
+    >
+      <button type="button" class="close-button" aria-label="إغلاق نتيجة البحث" (click)="closeResult()">×</button>
+      <h2>الرقم القومي مسجل في قاعدة البيانات</h2>
+      <dl>
+        <div><dt>الرقم القومي</dt><dd>{{ result.nationalId }}</dd></div>
+        <div><dt>الاسم الأول</dt><dd>{{ result.firstName }}</dd></div>
+        <div *ngIf="result.middleNames"><dt>الاسم الوسط</dt><dd>{{ result.middleNames }}</dd></div>
+        <div><dt>الاسم الأخير</dt><dd>{{ result.lastName }}</dd></div>
+      </dl>
+
+      <div *ngIf="result.comments?.length" class="comments">
+        <h3>تعليقات المؤجرين السابقين لهذا المستأجر</h3>
+        <ul>
+          <li *ngFor="let comment of result.comments">{{ comment }}</li>
+        </ul>
+      </div>
+    </section>
+
+    <section
+      *ngIf="result && !result.found"
+      class="result-card safe"
+      role="dialog"
+      aria-modal="true"
+      aria-label="نتيجة البحث"
+      (click)="$event.stopPropagation()"
+    >
+      <button type="button" class="close-button" aria-label="إغلاق نتيجة البحث" (click)="closeResult()">×</button>
+      <h2>الرقم القومي غير موجود في قاعدة البيانات</h2>
+      <p>الرقم القومي: <strong>{{ result.nationalId }}</strong></p>
+      <p>هذا يعني أنه لم يتم تسجيل بلاغ سابق ضد هذا المستأجر، أو أنه لم يُبلّغ عنه حتى الآن.</p>
+    </section>
+  </div>
 </main>

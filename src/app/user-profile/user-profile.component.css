@@ -3,11 +3,129 @@
 }
 
 .profile {
+  min-height: 100vh;
+  box-sizing: border-box;
   padding: 1.5rem;
+  background: #f4f7fb;
+}
+
+.back-button,
+.search-button {
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.back-button {
+  display: block;
+  margin: 0 auto 1.5rem;
+  padding: 0.75rem 1rem;
+  background: #2f3e50;
+  color: #fff;
+}
+
+.search-card,
+.result-card {
+  max-width: 620px;
+  margin: 0 auto 1.25rem;
+  padding: 1.5rem;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
   text-align: center;
 }
 
-.profile button {
+.field { text-align: right; }
+
+.field label {
   display: block;
-  margin: 0 auto 1.5rem;
+  margin-bottom: 0.5rem;
+  font-weight: 700;
+}
+
+.field input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.75rem;
+  border: 1px solid #aab4c2;
+  border-radius: 8px;
+  font-size: 1.2rem;
+  text-align: center;
+}
+
+.field small {
+  display: block;
+  margin-top: 0.5rem;
+  color: #626b78;
+}
+
+.search-button {
+  margin-top: 1rem;
+  padding: 0.8rem 2.5rem;
+  background: #1769aa;
+  color: #fff;
+  font-size: 1rem;
+}
+
+.search-button:disabled { opacity: 0.65; cursor: wait; }
+
+.message { margin: 1rem 0 0; }
+.error { color: #b00020; }
+
+.result-card dl { margin: 1rem 0; }
+.result-card dl div {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 1rem;
+  padding: 0.65rem;
+  border-bottom: 1px solid #e5e9ef;
+}
+.result-card dt { font-weight: 700; }
+.result-card dd { margin: 0; }
+
+.found { border-top: 5px solid #c62828; }
+.safe { border-top: 5px solid #2e7d32; }
+
+.comments { text-align: right; }
+.comments ul { padding-right: 1.25rem; }
+.comments li { margin-bottom: 0.75rem; }
+
+.result-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgba(20, 32, 48, 0.55);
+}
+
+.result-card {
+  position: relative;
+  width: min(620px, calc(100vw - 2rem));
+  max-height: calc(100vh - 2rem);
+  overflow-y: auto;
+  margin: 0;
+}
+
+.close-button {
+  position: absolute;
+  top: 0.65rem;
+  left: 0.65rem;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 0;
+  border-radius: 50%;
+  background: #edf0f4;
+  color: #263244;
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.close-button:hover,
+.close-button:focus-visible {
+  background: #dfe4ea;
 }
